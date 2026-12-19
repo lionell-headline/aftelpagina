@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Headline gaat live op 1 januari</title>
+<meta name="description" content="Op 1 januari 2027 gaat The Headline live.">
+<meta name="theme-color" content="#0E3B27">
+<link rel="icon" href="assets/mark-green.svg">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(assets/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--pad:clamp(20px,4vw,56px);--green:#0E3B27;--sage:#A9C4AE}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--green);color:#fff;font:500 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+main{position:relative;overflow:hidden;min-height:100svh;padding:var(--pad);display:flex;flex-direction:column}
+/* Achtergrondfoto: assets/straat.jpg */
+.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 0;display:block}
+main::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(14,59,39,.92),rgba(14,59,39,.66) 13%,rgba(14,59,39,.26) 27%,rgba(14,59,39,.16) 38%,rgba(14,59,39,.84) 66%,rgba(14,59,39,.96))}
+main::after{content:"";position:absolute;inset:0;z-index:1;background:url(assets/korrel.png);background-size:170px;opacity:.45;pointer-events:none}
+main>:not(.foto){position:relative;z-index:2}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+header img{display:block;height:32px}
+.mail{color:#fff;text-decoration:none;line-height:44px}.mail:hover{text-decoration:underline;text-underline-offset:5px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.mid .knop{align-self:flex-start}
+h1{margin:0;font-size:clamp(30px,4vw,60px);font-weight:600;letter-spacing:-.04em;word-spacing:.05em;line-height:1.08;text-wrap:balance}
+#klok{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;margin-top:clamp(16px,3svh,32px)}
+#klok b{display:block;min-width:1.22em;font-size:min(15.4vw,21svh);font-weight:700;letter-spacing:-.06em;line-height:1;margin-left:-.04em}
+#klok span{display:block;margin-top:4px;font-size:clamp(14px,1.4vw,20px);color:#E3EDE5}
+.knop{display:inline-flex;align-items:center;min-height:54px;padding:0 30px;margin-top:28px;border-radius:99px;background:#fff;color:var(--green);font-size:17px;font-weight:700;text-decoration:none}
+.knop:hover{background:var(--sage)}
+.live h1{font-size:clamp(52px,7.6vw,124px);font-weight:700;letter-spacing:-.05em;line-height:1}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:640px){header img{height:24px}header{gap:10px}.mail{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <img class="foto" src="assets/straat.jpg" alt="">
+  <header><div class="merk"><img src="assets/logo-white.svg" alt="The Headline"></div><a class="mail" href="mailto:hello@theheadline.nl">hello@theheadline.nl</a></header>
+  <div class="mid">
+    <h1 id="kop">Op 1 januari gaan we live.</h1>
+    <div id="klok" role="timer" aria-live="off">
+      <div><b>&nbsp;</b><span>dagen</span></div><div><b>&nbsp;</b><span>uur</span></div><div><b>&nbsp;</b><span>minuten</span></div><div><b>&nbsp;</b><span>seconden</span></div>
+    </div>
+    <a class="knop" id="site" href="/" hidden>Naar de website</a>
+  </div>
+</main>
+<script>
+{
+const LIVE = Date.UTC(2026, 11, 31, 23, 0, 0);   // 1 januari 2027, 00:00 Nederlandse tijd
+const $ = i => document.getElementById(i), cells = [...$('klok').children];
+const een = ['dag', 'uur', 'minuut', 'seconde'], meer = ['dagen', 'uur', 'minuten', 'seconden'];
+let timer;
+function tick() {
+  const s = Math.max(0, Math.ceil((LIVE - Date.now()) / 1000));
+  if (!s || location.hash === '#live') {          // #live toont alvast de pagina na de livegang
+    clearInterval(timer);
+    $('kop').textContent = 'We zijn live.'; $('klok').hidden = true; document.body.className = 'live'; $('site').hidden = false;
+    document.title = 'The Headline is live';
+    return;
+  }
+  [s / 86400 | 0, (s / 3600 | 0) % 24, (s / 60 | 0) % 60, s % 60].forEach((n, i) => {
+    cells[i].firstChild.textContent = String(n).padStart(2, '0');
+    cells[i].lastChild.textContent = (n === 1 ? een : meer)[i];
+  });
+}
+timer = setInterval(tick, 250); tick();
+addEventListener('hashchange', tick);
+}
+</script>
+</body>
+</html>
